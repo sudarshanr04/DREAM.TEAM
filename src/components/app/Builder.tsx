@@ -51,9 +51,21 @@ export function Builder() {
     }
   };
 
-  const Field = ({
-    label, id, children, error,
-  }: { label: string; id: string; children: React.ReactNode; error?: string }) => (
+  return (
+    <BuilderInner
+      loading={loading}
+      errors={errors}
+      onGenerate={onGenerate}
+    />
+  );
+}
+
+const inputCls = "w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
+
+function Field({
+  label, id, children, error,
+}: { label: string; id: string; children: React.ReactNode; error?: string }) {
+  return (
     <label htmlFor={id} className="block">
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
@@ -62,8 +74,13 @@ export function Builder() {
       {children}
     </label>
   );
+}
 
-  const input = "w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
+function BuilderInner({
+  loading, errors, onGenerate,
+}: { loading: boolean; errors: Record<string, string>; onGenerate: () => void }) {
+  const { form, setForm, resetForm } = useApp();
+  const input = inputCls;
 
   return (
     <section id="builder" className="border-b border-border bg-surface/30 py-16 sm:py-20">
