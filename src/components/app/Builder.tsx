@@ -9,6 +9,21 @@ const mascotStyles = ["Mythic beast", "Street fighter", "Royal warrior", "Animal
 const anthemVibes = ["Aggressive", "Anthemic", "Folk-rock", "Stadium-EDM"];
 const strategies = ["Powerplay assault", "Middle-overs squeeze", "Death-overs specialists", "Mystery spin core"];
 
+function Field({
+  label, id, children, error,
+}: { label: string; id: string; children: React.ReactNode; error?: string }) {
+  return (
+    <label htmlFor={id} className="block">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+        {error && <span className="text-[11px] text-crimson">{error}</span>}
+      </div>
+      {children}
+    </label>
+  );
+}
+
+
 export function Builder() {
   const { form, setForm, resetForm, setIdentity, setJersey, setMascot, setAnthem, setSquad } = useApp();
   const [errors, setErrors] = useState<Record<string, string>>({});
