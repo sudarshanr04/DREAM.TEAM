@@ -2,10 +2,11 @@ import type { Jersey } from "@/lib/mock";
 
 export function JerseyMock({ jersey, view = "front" }: { jersey: Jersey; view?: "front" | "back" }) {
   const { primary, secondary, pattern, name, number } = jersey;
+  const gid = `jg-${primary.replace(/[^a-z0-9]/gi, "")}-${secondary.replace(/[^a-z0-9]/gi, "")}-${view}`;
   return (
     <svg viewBox="0 0 300 360" className="h-full w-full" aria-label={`${view} jersey mockup`}>
       <defs>
-        <linearGradient id={`jg-${primary}-${secondary}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={primary} />
           <stop offset="100%" stopColor={primary} stopOpacity="0.85" />
         </linearGradient>
