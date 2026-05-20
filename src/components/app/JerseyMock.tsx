@@ -23,7 +23,7 @@ export function JerseyMock({ jersey, view = "front" }: { jersey: Jersey; view?: 
       {/* jersey shape */}
       <path
         d="M60 50 L110 30 L150 50 L190 30 L240 50 L270 90 L240 110 L230 100 L230 320 L70 320 L70 100 L60 110 L30 90 Z"
-        fill={`url(#jg-${primary}-${secondary})`}
+        fill={`url(#${gid})`}
         stroke={secondary}
         strokeWidth="2"
       />
