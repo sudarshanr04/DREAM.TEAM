@@ -44,10 +44,15 @@ export function MascotSection() {
 
   const regen = async () => {
     setLoading(true);
-    const m = await generateMascot(form);
-    setMascot(m);
-    setLoading(false);
-    toast(`Mascot: ${m.name}`);
+    try {
+      const m = await generateMascot(form);
+      setMascot(m);
+      toast.success(`Mascot generated: ${m.name}`);
+    } catch (e: any) {
+      toast.error("Failed to generate mascot: " + e.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -59,12 +64,45 @@ export function MascotSection() {
           <EmptyState message="No mascot yet. Generate the team to summon your totem." />
         ) : (
           <div className="mt-10 grid gap-6 lg:grid-cols-[1fr,1.1fr]">
-            <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[color-mix(in_oklab,var(--crimson)_18%,var(--surface))] to-surface p-6 sm:p-10">
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-[color-mix(in_oklab,var(--crimson)_18%,var(--surface))] to-surface p-6 sm:p-10 flex flex-col justify-between min-h-[350px]">
               <div className="absolute inset-0 spotlight opacity-50" aria-hidden />
-              <div className="relative mx-auto aspect-square max-w-sm">
-                <MascotArt stance={mascot.stance} />
-              </div>
-              <div className="relative mt-2 text-center text-xs uppercase tracking-[0.22em] text-muted-foreground">Stance · {mascot.stance}</div>
+              
+              {loading ? (
+                <div className="flex-1 flex flex-col items-center justify-center space-y-4 py-8">
+                  <div className="h-64 w-64 rounded-2xl border border-dashed border-muted-foreground/30 flex items-center justify-center animate-pulse bg-muted/20">
+                    <Sparkles className="h-8 w-8 text-muted-foreground animate-spin" />
+                  </div>
+                  <div className="text-xs uppercase tracking-widest text-muted-foreground animate-pulse">
+                    Summoning custom sports totem...
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="relative mx-auto aspect-square max-w-sm w-full flex items-center justify-center">
+                    {mascot.imageUrl ? (
+                      <div className="relative group w-full flex flex-col items-center justify-center">
+                        <img 
+                          src={mascot.imageUrl} 
+                          alt={mascot.name} 
+                          className="mx-auto max-h-[300px] rounded-xl object-cover shadow-2xl transition duration-500 hover:scale-105"
+                          loading="lazy"
+                        />
+                        <button
+                          onClick={() => setMascot({ ...mascot, imageUrl: undefined })}
+                          className="absolute top-2 right-2 rounded bg-black/60 hover:bg-black px-2 py-1 text-[10px] font-bold text-white transition z-10"
+                        >
+                          Show SVG
+                        </button>
+                      </div>
+                    ) : (
+                      <MascotArt stance={mascot.stance} />
+                    )}
+                  </div>
+                  <div className="relative mt-2 text-center text-xs uppercase tracking-[0.22em] text-muted-foreground">
+                    {mascot.imageUrl ? "AI Generated Illustration" : `Stance · ${mascot.stance}`}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="space-y-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">

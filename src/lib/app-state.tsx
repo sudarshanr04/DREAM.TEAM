@@ -34,13 +34,22 @@ const initial: FranchiseInput = {
 const Ctx = createContext<State | null>(null);
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [form, setFormState] = useState<FranchiseInput>(initial);
-  const [identity, setIdentity] = useState<Identity | null>(null);
-  const [jerseyHome, setHome] = useState<Jersey | null>(null);
-  const [jerseyAway, setAway] = useState<Jersey | null>(null);
-  const [mascot, setMascot] = useState<Mascot | null>(null);
-  const [anthem, setAnthem] = useState<Anthem | null>(null);
-  const [squad, setSquad] = useState<Player[]>([]);
+  const [form, setFormState] = useState<FranchiseInput>({
+    teamName: "Skyline Stormriders",
+    city: "Bengaluru",
+    ethos: "Fearless powerplay aggression",
+    primary: "#0b3a8c",
+    secondary: "#e11d48",
+    mascotStyle: "Mythic beast",
+    anthemVibe: "Anthemic",
+    strategy: "Powerplay assault",
+  });
+  const [identity, setIdentity] = useState<Identity | null>(DEMO_FRANCHISE.identity);
+  const [jerseyHome, setHome] = useState<Jersey | null>(DEMO_FRANCHISE.jerseyHome);
+  const [jerseyAway, setAway] = useState<Jersey | null>(DEMO_FRANCHISE.jerseyAway);
+  const [mascot, setMascot] = useState<Mascot | null>(DEMO_FRANCHISE.mascot);
+  const [anthem, setAnthem] = useState<Anthem | null>(DEMO_FRANCHISE.anthem);
+  const [squad, setSquad] = useState<Player[]>((DEMO_FRANCHISE as any).squad || []);
 
   const value = useMemo<State>(
     () => ({
@@ -59,8 +68,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setAway(DEMO_FRANCHISE.jerseyAway);
         setMascot(DEMO_FRANCHISE.mascot);
         setAnthem(DEMO_FRANCHISE.anthem);
-        const s = await generateSquad();
-        setSquad(s);
+        setSquad((DEMO_FRANCHISE as any).squad || []);
       },
     }),
     [form, identity, jerseyHome, jerseyAway, mascot, anthem, squad],

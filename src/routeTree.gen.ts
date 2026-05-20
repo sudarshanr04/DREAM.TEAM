@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiTeamNameRouteImport } from './routes/api/team/name'
+import { Route as ApiTeamDescriptionRouteImport } from './routes/api/team/description'
+import { Route as ApiTeamBrandingRouteImport } from './routes/api/team/branding'
+import { Route as ApiPlayersHeadshotsRouteImport } from './routes/api/players/headshots'
+import { Route as ApiPlayersGenerateRouteImport } from './routes/api/players/generate'
+import { Route as ApiMascotGenerateRouteImport } from './routes/api/mascot/generate'
+import { Route as ApiJerseyGenerateRouteImport } from './routes/api/jersey/generate'
+import { Route as ApiImageStatusRouteImport } from './routes/api/image/status'
+import { Route as ApiAnthemYoutubeSearchRouteImport } from './routes/api/anthem/youtube-search'
+import { Route as ApiAnthemLyricsRouteImport } from './routes/api/anthem/lyrics'
+import { Route as ApiAnthemAudioRouteImport } from './routes/api/anthem/audio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTeamNameRoute = ApiTeamNameRouteImport.update({
+  id: '/api/team/name',
+  path: '/api/team/name',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamDescriptionRoute = ApiTeamDescriptionRouteImport.update({
+  id: '/api/team/description',
+  path: '/api/team/description',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamBrandingRoute = ApiTeamBrandingRouteImport.update({
+  id: '/api/team/branding',
+  path: '/api/team/branding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPlayersHeadshotsRoute = ApiPlayersHeadshotsRouteImport.update({
+  id: '/api/players/headshots',
+  path: '/api/players/headshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPlayersGenerateRoute = ApiPlayersGenerateRouteImport.update({
+  id: '/api/players/generate',
+  path: '/api/players/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMascotGenerateRoute = ApiMascotGenerateRouteImport.update({
+  id: '/api/mascot/generate',
+  path: '/api/mascot/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiJerseyGenerateRoute = ApiJerseyGenerateRouteImport.update({
+  id: '/api/jersey/generate',
+  path: '/api/jersey/generate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImageStatusRoute = ApiImageStatusRouteImport.update({
+  id: '/api/image/status',
+  path: '/api/image/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAnthemYoutubeSearchRoute = ApiAnthemYoutubeSearchRouteImport.update({
+  id: '/api/anthem/youtube-search',
+  path: '/api/anthem/youtube-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAnthemLyricsRoute = ApiAnthemLyricsRouteImport.update({
+  id: '/api/anthem/lyrics',
+  path: '/api/anthem/lyrics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAnthemAudioRoute = ApiAnthemAudioRouteImport.update({
+  id: '/api/anthem/audio',
+  path: '/api/anthem/audio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/anthem/audio': typeof ApiAnthemAudioRoute
+  '/api/anthem/lyrics': typeof ApiAnthemLyricsRoute
+  '/api/anthem/youtube-search': typeof ApiAnthemYoutubeSearchRoute
+  '/api/image/status': typeof ApiImageStatusRoute
+  '/api/jersey/generate': typeof ApiJerseyGenerateRoute
+  '/api/mascot/generate': typeof ApiMascotGenerateRoute
+  '/api/players/generate': typeof ApiPlayersGenerateRoute
+  '/api/players/headshots': typeof ApiPlayersHeadshotsRoute
+  '/api/team/branding': typeof ApiTeamBrandingRoute
+  '/api/team/description': typeof ApiTeamDescriptionRoute
+  '/api/team/name': typeof ApiTeamNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/anthem/audio': typeof ApiAnthemAudioRoute
+  '/api/anthem/lyrics': typeof ApiAnthemLyricsRoute
+  '/api/anthem/youtube-search': typeof ApiAnthemYoutubeSearchRoute
+  '/api/image/status': typeof ApiImageStatusRoute
+  '/api/jersey/generate': typeof ApiJerseyGenerateRoute
+  '/api/mascot/generate': typeof ApiMascotGenerateRoute
+  '/api/players/generate': typeof ApiPlayersGenerateRoute
+  '/api/players/headshots': typeof ApiPlayersHeadshotsRoute
+  '/api/team/branding': typeof ApiTeamBrandingRoute
+  '/api/team/description': typeof ApiTeamDescriptionRoute
+  '/api/team/name': typeof ApiTeamNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/anthem/audio': typeof ApiAnthemAudioRoute
+  '/api/anthem/lyrics': typeof ApiAnthemLyricsRoute
+  '/api/anthem/youtube-search': typeof ApiAnthemYoutubeSearchRoute
+  '/api/image/status': typeof ApiImageStatusRoute
+  '/api/jersey/generate': typeof ApiJerseyGenerateRoute
+  '/api/mascot/generate': typeof ApiMascotGenerateRoute
+  '/api/players/generate': typeof ApiPlayersGenerateRoute
+  '/api/players/headshots': typeof ApiPlayersHeadshotsRoute
+  '/api/team/branding': typeof ApiTeamBrandingRoute
+  '/api/team/description': typeof ApiTeamDescriptionRoute
+  '/api/team/name': typeof ApiTeamNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/anthem/audio'
+    | '/api/anthem/lyrics'
+    | '/api/anthem/youtube-search'
+    | '/api/image/status'
+    | '/api/jersey/generate'
+    | '/api/mascot/generate'
+    | '/api/players/generate'
+    | '/api/players/headshots'
+    | '/api/team/branding'
+    | '/api/team/description'
+    | '/api/team/name'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/anthem/audio'
+    | '/api/anthem/lyrics'
+    | '/api/anthem/youtube-search'
+    | '/api/image/status'
+    | '/api/jersey/generate'
+    | '/api/mascot/generate'
+    | '/api/players/generate'
+    | '/api/players/headshots'
+    | '/api/team/branding'
+    | '/api/team/description'
+    | '/api/team/name'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/anthem/audio'
+    | '/api/anthem/lyrics'
+    | '/api/anthem/youtube-search'
+    | '/api/image/status'
+    | '/api/jersey/generate'
+    | '/api/mascot/generate'
+    | '/api/players/generate'
+    | '/api/players/headshots'
+    | '/api/team/branding'
+    | '/api/team/description'
+    | '/api/team/name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiAnthemAudioRoute: typeof ApiAnthemAudioRoute
+  ApiAnthemLyricsRoute: typeof ApiAnthemLyricsRoute
+  ApiAnthemYoutubeSearchRoute: typeof ApiAnthemYoutubeSearchRoute
+  ApiImageStatusRoute: typeof ApiImageStatusRoute
+  ApiJerseyGenerateRoute: typeof ApiJerseyGenerateRoute
+  ApiMascotGenerateRoute: typeof ApiMascotGenerateRoute
+  ApiPlayersGenerateRoute: typeof ApiPlayersGenerateRoute
+  ApiPlayersHeadshotsRoute: typeof ApiPlayersHeadshotsRoute
+  ApiTeamBrandingRoute: typeof ApiTeamBrandingRoute
+  ApiTeamDescriptionRoute: typeof ApiTeamDescriptionRoute
+  ApiTeamNameRoute: typeof ApiTeamNameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,12 +195,110 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/team/name': {
+      id: '/api/team/name'
+      path: '/api/team/name'
+      fullPath: '/api/team/name'
+      preLoaderRoute: typeof ApiTeamNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team/description': {
+      id: '/api/team/description'
+      path: '/api/team/description'
+      fullPath: '/api/team/description'
+      preLoaderRoute: typeof ApiTeamDescriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team/branding': {
+      id: '/api/team/branding'
+      path: '/api/team/branding'
+      fullPath: '/api/team/branding'
+      preLoaderRoute: typeof ApiTeamBrandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/players/headshots': {
+      id: '/api/players/headshots'
+      path: '/api/players/headshots'
+      fullPath: '/api/players/headshots'
+      preLoaderRoute: typeof ApiPlayersHeadshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/players/generate': {
+      id: '/api/players/generate'
+      path: '/api/players/generate'
+      fullPath: '/api/players/generate'
+      preLoaderRoute: typeof ApiPlayersGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mascot/generate': {
+      id: '/api/mascot/generate'
+      path: '/api/mascot/generate'
+      fullPath: '/api/mascot/generate'
+      preLoaderRoute: typeof ApiMascotGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/jersey/generate': {
+      id: '/api/jersey/generate'
+      path: '/api/jersey/generate'
+      fullPath: '/api/jersey/generate'
+      preLoaderRoute: typeof ApiJerseyGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/image/status': {
+      id: '/api/image/status'
+      path: '/api/image/status'
+      fullPath: '/api/image/status'
+      preLoaderRoute: typeof ApiImageStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/anthem/youtube-search': {
+      id: '/api/anthem/youtube-search'
+      path: '/api/anthem/youtube-search'
+      fullPath: '/api/anthem/youtube-search'
+      preLoaderRoute: typeof ApiAnthemYoutubeSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/anthem/lyrics': {
+      id: '/api/anthem/lyrics'
+      path: '/api/anthem/lyrics'
+      fullPath: '/api/anthem/lyrics'
+      preLoaderRoute: typeof ApiAnthemLyricsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/anthem/audio': {
+      id: '/api/anthem/audio'
+      path: '/api/anthem/audio'
+      fullPath: '/api/anthem/audio'
+      preLoaderRoute: typeof ApiAnthemAudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiAnthemAudioRoute: ApiAnthemAudioRoute,
+  ApiAnthemLyricsRoute: ApiAnthemLyricsRoute,
+  ApiAnthemYoutubeSearchRoute: ApiAnthemYoutubeSearchRoute,
+  ApiImageStatusRoute: ApiImageStatusRoute,
+  ApiJerseyGenerateRoute: ApiJerseyGenerateRoute,
+  ApiMascotGenerateRoute: ApiMascotGenerateRoute,
+  ApiPlayersGenerateRoute: ApiPlayersGenerateRoute,
+  ApiPlayersHeadshotsRoute: ApiPlayersHeadshotsRoute,
+  ApiTeamBrandingRoute: ApiTeamBrandingRoute,
+  ApiTeamDescriptionRoute: ApiTeamDescriptionRoute,
+  ApiTeamNameRoute: ApiTeamNameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

@@ -64,6 +64,7 @@ export type Player = {
   isViceCaptain?: boolean;
   initials: string;
   accent: string;
+  headshotUrl?: string;
 };
 
 export type PlayerRole =
@@ -122,119 +123,167 @@ const bios = [
 const rand = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function generateIdentity(input: Partial<FranchiseInput>): Promise<Identity> {
-  await wait(1100);
-  const name = input.teamName?.trim() || `${rand(cities)} ${rand(adjectives)}`;
-  const city = input.city?.trim() || rand(cities);
-  const traits = [...traitsPool].sort(() => Math.random() - 0.5).slice(0, 4);
-  return {
-    name,
-    city,
-    tagline: rand(taglines),
-    backstory: `${name} rise from the bylanes of ${city} — a franchise stitched together from street cricket prodigies, monsoon-soaked maidans, and a coaching philosophy that worships strategy over noise. Their ethos: ${input.ethos || "play fearless, finish smart"}.`,
-    traits,
-    stadium: `${rand(stadiums)}, ${city}`,
-    fanNickname: rand(nicknames),
-    rival: rand(rivals),
-    motto: rand(mottos),
-    powerRating: 78 + Math.floor(Math.random() * 18),
+// Standard API fetcher helper
+async function callApi<T>(path: string, body?: any, method = "POST"): Promise<T> {
+  const options: RequestInit = {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+    },
   };
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, options);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
+  }
+  const payload = await res.json();
+  if (!payload.success) {
+    throw new Error(payload.error || "API returned failure");
+  }
+  return payload.data as T;
+}
+
+export async function generateIdentity(input: Partial<FranchiseInput>): Promise<Identity> {
+  return callApi<Identity>("/api/team/branding", input);
+}
+
+export async function generateTeamDescription(input: {
+  teamName: string;
+  city: string;
+  ethos: string;
+  tagline?: string;
+  motto?: string;
+}): Promise<{ description: string }> {
+  return callApi<{ description: string }>("/api/team/description", input);
+}
+
+export async function generateTeamNames(input: {
+  city: string;
+  ethos: string;
+  mascotStyle?: string;
+  colors?: string[];
+}): Promise<{ names: string[] }> {
+  return callApi<{ names: string[] }>("/api/team/name", input);
+}
+
+async function pollImageJob(jobId: string, fallbackUrl?: string): Promise<string> {
+  if (!jobId) return fallbackUrl || "";
+  const maxPolls = 20;
+  for (let poll = 0; poll < maxPolls; poll++) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const res = await fetch(`/api/image/status?jobId=${encodeURIComponent(jobId)}`);
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload.success && payload.data) {
+          const { status, imageUrl } = payload.data;
+          if (status === "ready" && imageUrl) {
+            return imageUrl;
+          }
+          if (status === "failed") {
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("[Client Polling] error:", err);
+    }
+  }
+  return fallbackUrl || "";
 }
 
 export async function generateJersey(input: Partial<FranchiseInput>, kind: "home" | "away"): Promise<Jersey> {
-  await wait(800);
-  const patterns: Jersey["pattern"][] = ["stripes", "chevron", "shards", "solid", "gradient"];
-  const fabrics = ["Dry-weave Mesh", "Aero-Knit", "Cool-Lite Poly", "Hex-Vent Tech"];
-  const primary = input.primary || (kind === "home" ? "#0b3a8c" : "#f3f4f6");
-  const secondary = input.secondary || (kind === "home" ? "#e11d48" : "#0b1d3a");
-  return {
-    primary: kind === "home" ? primary : secondary,
-    secondary: kind === "home" ? secondary : primary,
-    pattern: rand(patterns),
-    fabric: rand(fabrics),
-    name: (input.teamName || "STORM").toUpperCase().slice(0, 10),
-    number: String(7 + Math.floor(Math.random() * 23)),
-  };
+  const result = await callApi<Jersey & { jobId?: string; imageStatus?: string }>("/api/jersey/generate", {
+    teamName: input.teamName,
+    primary: input.primary,
+    secondary: input.secondary,
+    pattern: input.pattern,
+    kind,
+  });
+
+  if (result.imageStatus === "pending" && result.jobId) {
+    const finalUrl = await pollImageJob(result.jobId, result.imageUrl);
+    result.imageUrl = finalUrl;
+  }
+  return result;
 }
 
-const mascotNames = ["Blaze", "Tusker", "Vajra", "Hawk-Eye", "Storm", "Garuda", "Saber"];
-const moves = ["The Helicopter Spin", "The Cover-Drive Strut", "The Bouncer Duck", "The Six-Salute"];
-const chants = ["BOOM-BOOM-BLAZE!", "ROAR-WITH-ME!", "STRIKE! STRIKE! STRIKE!", "FORTRESS-UP!"];
+export async function generateMascot(input: Partial<FranchiseInput>): Promise<Mascot & { imageUrl?: string }> {
+  const result = await callApi<Mascot & { imageUrl?: string; jobId?: string; imageStatus?: string }>("/api/mascot/generate", {
+    teamName: input.teamName,
+    mascotStyle: input.mascotStyle,
+    primary: input.primary,
+  });
 
-export async function generateMascot(input: Partial<FranchiseInput>): Promise<Mascot> {
-  await wait(900);
-  const stances: Mascot["stance"][] = ["roar", "leap", "guard", "celebrate"];
-  return {
-    name: rand(mascotNames),
-    personality: `${input.mascotStyle || "Fierce, cinematic"} with a sense of humor between overs.`,
-    signatureMove: rand(moves),
-    chant: rand(chants),
-    stance: rand(stances),
-  };
+  if (result.imageStatus === "pending" && result.jobId) {
+    const finalUrl = await pollImageJob(result.jobId, result.imageUrl);
+    result.imageUrl = finalUrl;
+  }
+  return result;
 }
 
 export async function generateAnthem(input: Partial<FranchiseInput>): Promise<Anthem> {
-  await wait(1000);
-  const tones = [input.anthemVibe || "Aggressive", "Loud", "Victory", "Crowd"].slice(0, 4);
-  return {
-    title: `${input.teamName || "Skyline"} — Rise of the Roar`,
-    verses: [
-      `From the maidan dust to the floodlit sky,\nWe stitched our name where the sixes fly.\n${input.city || "Skyline"} stands, no second tries —\nWatch the scoreboard kiss the night.`,
-      `Captain calls, the bowler bends,\nLeather screams where the boundary ends.\nWe don't play for trophies — we play for friends,\nAnd a city that never pretends.`,
-    ],
-    chorus: `Rise! Rise! ${(input.teamName || "Skyline").toUpperCase()}!\nLight the stand, let the world hear us!\nOne ball, one swing, one fearless try —\nWe were built to electrify!`,
-    tones,
-  };
+  return callApi<Anthem>("/api/anthem/lyrics", input);
 }
 
-const roleOrder: PlayerRole[] = [
-  "Opener", "Opener", "Middle Order", "Middle Order", "Wicketkeeper",
-  "All-rounder", "All-rounder", "Finisher", "Spinner", "Pacer", "Pacer",
-];
+export async function generateSquad(input?: Partial<FranchiseInput>): Promise<Player[]> {
+  const result = await callApi<{ players: Player[] }>("/api/players/generate", {
+    teamName: input?.teamName || "Skyline Stormriders",
+    ethos: input?.ethos || "Fearless powerplay aggression",
+    strategy: input?.strategy || "Powerplay assault",
+  });
+  return result.players;
+}
 
-const batStyles = ["Right-hand bat", "Left-hand bat"];
-const bowlStyles = ["Right-arm fast", "Left-arm orthodox", "Right-arm leg-spin", "Right-arm medium", "Left-arm pace", "Right-arm off-spin", "—"];
-const accents = ["#0b3a8c", "#e11d48", "#d4a017", "#0e766e", "#7c3aed", "#ea580c"];
-
-export async function generateSquad(_input?: Partial<FranchiseInput>): Promise<Player[]> {
-  await wait(1300);
-  const overseasIdx = new Set<number>();
-  while (overseasIdx.size < 4) overseasIdx.add(Math.floor(Math.random() * 11));
-
-  const players: Player[] = roleOrder.map((role, i) => {
-    const isOverseas = overseasIdx.has(i);
-    const o = isOverseas ? rand(overseas) : null;
-    const fn = o ? o.name.split(" ")[0] : rand(firstNames);
-    const ln = o ? o.name.split(" ")[1] : rand(lastNames);
-    const nation = o ? o.nation : "IND";
-    const isBowler = role === "Pacer" || role === "Spinner";
-    const isKeeper = role === "Wicketkeeper";
-    return {
-      id: `p-${i}-${Math.random().toString(36).slice(2, 7)}`,
-      name: `${fn} ${ln}`,
-      role,
-      battingStyle: rand(batStyles),
-      bowlingStyle: isBowler ? (role === "Spinner" ? rand(["Right-arm leg-spin", "Left-arm orthodox", "Right-arm off-spin"]) : rand(["Right-arm fast", "Left-arm pace", "Right-arm medium"])) : isKeeper ? "—" : rand(bowlStyles),
-      nation,
-      xFactor: rand(xFactors),
-      bio: rand(bios),
-      rating: 72 + Math.floor(Math.random() * 25),
-      stats: {
-        bat: isBowler ? 30 + Math.floor(Math.random() * 25) : 70 + Math.floor(Math.random() * 25),
-        bowl: isBowler ? 75 + Math.floor(Math.random() * 22) : 25 + Math.floor(Math.random() * 35),
-        field: 60 + Math.floor(Math.random() * 35),
-      },
-      initials: `${fn[0]}${ln[0]}`,
-      accent: accents[i % accents.length],
-    };
+export async function generatePlayerHeadshot(playerName: string, role: string, accent?: string): Promise<{ headshotUrl: string }> {
+  const result = await callApi<{ headshotUrl: string; jobId?: string; imageStatus?: string }>("/api/players/headshots", {
+    playerName,
+    role,
+    accent,
   });
 
-  // captain = highest rated batter middle-order/opener
-  const cap = [...players].sort((a, b) => b.rating - a.rating)[0];
-  cap.isCaptain = true;
-  const vc = [...players].filter((p) => p.id !== cap.id).sort((a, b) => b.rating - a.rating)[0];
-  vc.isViceCaptain = true;
-  return players;
+  if (result.imageStatus === "pending" && result.jobId) {
+    const finalUrl = await pollImageJob(result.jobId, result.headshotUrl);
+    result.headshotUrl = finalUrl;
+  }
+  return result;
+}
+
+export async function generateAnthemAudio(lyrics: string, vibe: string, title: string): Promise<{ jobId: string; status: string; audioUrl?: string }> {
+  return callApi<{ jobId: string; status: string; audioUrl?: string }>("/api/anthem/audio", {
+    lyrics,
+    vibe,
+    title,
+  });
+}
+
+export async function pollAnthemAudio(jobId: string): Promise<{ jobId: string; status: string; audioUrl?: string; progress?: number }> {
+  const res = await fetch(`/api/anthem/audio?jobId=${encodeURIComponent(jobId)}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
+  }
+  const payload = await res.json();
+  if (!payload.success) {
+    throw new Error(payload.error || "API returned failure");
+  }
+  return payload.data;
+}
+
+export async function searchYoutube(query: string): Promise<{ videos: { videoId: string; title: string; thumbnail: string; channelTitle: string }[] }> {
+  const res = await fetch(`/api/anthem/youtube-search?q=${encodeURIComponent(query)}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.error || `HTTP error! Status: ${res.status}`);
+  }
+  const payload = await res.json();
+  if (!payload.success) {
+    throw new Error(payload.error || "API returned failure");
+  }
+  return payload.data;
 }
 
 export function randomizeForm(): FranchiseInput {
@@ -296,4 +345,162 @@ export const DEMO_FRANCHISE = {
     chorus: "Rise! Rise! STORMRIDERS!\nLight the stand, let the world hear us!\nOne ball, one swing, one fearless try —\nWe were built to electrify!",
     tones: ["Aggressive", "Anthemic", "Victory", "Crowd"],
   } as Anthem,
+  squad: [
+    {
+      id: "p-demo-0",
+      name: "Arjun Sharma",
+      role: "Opener",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "—",
+      nation: "IND",
+      xFactor: "360° hitter inside powerplay",
+      bio: "Came up through age-group cricket with a reputation for ice in his veins.",
+      rating: 94,
+      stats: { bat: 95, bowl: 12, field: 88 },
+      initials: "AS",
+      accent: "#0b3a8c",
+      isCaptain: true,
+    },
+    {
+      id: "p-demo-1",
+      name: "Vikram Patil",
+      role: "Opener",
+      battingStyle: "Left-hand bat",
+      bowlingStyle: "Right-arm off-spin",
+      nation: "IND",
+      xFactor: "Aggressive lofted cover drives",
+      bio: "Switched from leather to white-ball T20 academy and never looked back.",
+      rating: 86,
+      stats: { bat: 88, bowl: 45, field: 78 },
+      initials: "VP",
+      accent: "#e11d48",
+    },
+    {
+      id: "p-demo-2",
+      name: "Marcus Ashwell",
+      role: "Middle Order",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "Right-arm medium",
+      nation: "AUS",
+      xFactor: "Reads spin like a metronome",
+      bio: "Built in domestic semi-finals; thrives when the stadium gets loud.",
+      rating: 91,
+      stats: { bat: 92, bowl: 30, field: 85 },
+      initials: "MA",
+      accent: "#d4a017",
+      isViceCaptain: true,
+    },
+    {
+      id: "p-demo-3",
+      name: "Rohan Iyer",
+      role: "Middle Order",
+      battingStyle: "Left-hand bat",
+      bowlingStyle: "—",
+      nation: "IND",
+      xFactor: "Anchor who accelerates at will",
+      bio: "Domestic season's leading run-getter with a strike rate above 165.",
+      rating: 84,
+      stats: { bat: 85, bowl: 10, field: 80 },
+      initials: "RI",
+      accent: "#0e766e",
+    },
+    {
+      id: "p-demo-4",
+      name: "Kabir Khan",
+      role: "Wicketkeeper",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "—",
+      nation: "IND",
+      xFactor: "Lightning fast stumping under 0.1s",
+      bio: "Picked from a club net session by the head scout — raw dynamic energy.",
+      rating: 88,
+      stats: { bat: 82, bowl: 0, field: 95 },
+      initials: "KK",
+      accent: "#7c3aed",
+    },
+    {
+      id: "p-demo-5",
+      name: "Anwar Razzaq",
+      role: "All-rounder",
+      battingStyle: "Left-hand bat",
+      bowlingStyle: "Right-arm fast",
+      nation: "PAK",
+      xFactor: "145km/h seam + power hitting at #6",
+      bio: "Veteran of global T20 leagues, bringing ice-cold execution.",
+      rating: 90,
+      stats: { bat: 84, bowl: 89, field: 82 },
+      initials: "AR",
+      accent: "#ea580c",
+    },
+    {
+      id: "p-demo-6",
+      name: "Aditya Singh",
+      role: "All-rounder",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "Right-arm leg-spin",
+      nation: "IND",
+      xFactor: "Mystery googly that turns both ways",
+      bio: "Discovered in local corporate leagues, now a premier spin option.",
+      rating: 82,
+      stats: { bat: 75, bowl: 84, field: 80 },
+      initials: "AS",
+      accent: "#0b3a8c",
+    },
+    {
+      id: "p-demo-7",
+      name: "Liam Carter",
+      role: "Finisher",
+      battingStyle: "Left-hand bat",
+      bowlingStyle: "—",
+      nation: "ENG",
+      xFactor: "Stand-and-deliver power hitter",
+      bio: "Holds the record for most sixes in the death overs this calendar year.",
+      rating: 89,
+      stats: { bat: 91, bowl: 15, field: 82 },
+      initials: "LC",
+      accent: "#e11d48",
+    },
+    {
+      id: "p-demo-8",
+      name: "Devraj Verma",
+      role: "Spinner",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "Left-arm orthodox",
+      nation: "IND",
+      xFactor: "Carrom ball specialist under lights",
+      bio: "Consistently maintains an economy rate below 6.2 in powerplays.",
+      rating: 85,
+      stats: { bat: 45, bowl: 88, field: 75 },
+      initials: "DV",
+      accent: "#d4a017",
+    },
+    {
+      id: "p-demo-9",
+      name: "Theo Pretorius",
+      role: "Pacer",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "Right-arm fast",
+      nation: "RSA",
+      xFactor: "Steep bounce from back of a length",
+      bio: "Regular spearhead of the national team fast bowling battery.",
+      rating: 91,
+      stats: { bat: 32, bowl: 93, field: 84 },
+      initials: "TP",
+      accent: "#0e766e",
+    },
+    {
+      id: "p-demo-10",
+      name: "Nikhil Verma",
+      role: "Pacer",
+      battingStyle: "Right-hand bat",
+      bowlingStyle: "Left-arm pace",
+      nation: "IND",
+      xFactor: "Inswinging yorker specialist at the death",
+      bio: "Domestic speedster who clocking 148km/h regularly.",
+      rating: 87,
+      stats: { bat: 28, bowl: 89, field: 76 },
+      initials: "NV",
+      accent: "#7c3aed",
+    },
+  ] as Player[],
 };

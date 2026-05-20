@@ -1,13 +1,16 @@
 import { Copy, RefreshCcw, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "@/lib/app-state";
-import { generateIdentity } from "@/lib/mock";
+import { generateIdentity, generateTeamDescription } from "@/lib/mock";
 import { SectionHeader } from "./SectionHeader";
 import { toast } from "sonner";
 
 export function Identity() {
   const { identity, form, setIdentity } = useApp();
   const [loading, setLoading] = useState(false);
+  const [loadingDesc, setLoadingDesc] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [tempBackstory, setTempBackstory] = useState("");
 
   const copy = async () => {
     if (!identity) return;
@@ -19,10 +22,35 @@ export function Identity() {
 
   const regen = async () => {
     setLoading(true);
-    const id = await generateIdentity(form);
-    setIdentity(id);
-    setLoading(false);
-    toast("Identity regenerated");
+    try {
+      const id = await generateIdentity(form);
+      setIdentity(id);
+      toast.success("Identity regenerated");
+    } catch (e: any) {
+      toast.error("Failed to regenerate identity");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const regenDescription = async () => {
+    if (!identity) return;
+    setLoadingDesc(true);
+    try {
+      const res = await generateTeamDescription({
+        teamName: identity.name,
+        city: identity.city,
+        ethos: form.ethos,
+        tagline: identity.tagline,
+        motto: identity.motto,
+      });
+      setIdentity({ ...identity, backstory: res.description });
+      toast.success("Franchise description regenerated");
+    } catch (e: any) {
+      toast.error("Failed to regenerate description");
+    } finally {
+      setLoadingDesc(false);
+    }
   };
 
   return (
@@ -38,7 +66,66 @@ export function Identity() {
               <div className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{identity.city} · Power {identity.powerRating}</div>
               <h3 className="mt-1 font-display text-4xl sm:text-5xl">{identity.name}</h3>
               <p className="mt-2 text-lg italic text-crimson">"{identity.tagline}"</p>
-              <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{identity.backstory}</p>
+              
+              {/* Editable Team Description Box */}
+              <div className="mt-5 border border-border bg-background/50 rounded-xl p-4 relative">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground">Franchise Description</span>
+                  {!isEditing && (
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={regenDescription}
+                        disabled={loadingDesc}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                        title="Regenerate only this description"
+                      >
+                        <RefreshCcw className={`h-3 w-3 ${loadingDesc ? "animate-spin" : ""}`} /> Regenerate
+                      </button>
+                      <button
+                        onClick={() => {
+                          setTempBackstory(identity.backstory);
+                          setIsEditing(true);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                      >
+                        <Pencil className="h-3 w-3" /> Edit
+                      </button>
+                    </div>
+                  )}
+                </div>
+                
+                {isEditing ? (
+                  <div className="space-y-3">
+                    <textarea
+                      className="w-full min-h-[100px] rounded-lg border border-input bg-background p-3 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
+                      value={tempBackstory}
+                      onChange={(e) => setTempBackstory(e.target.value)}
+                      placeholder="Enter team description..."
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          setIdentity({ ...identity, backstory: tempBackstory });
+                          setIsEditing(false);
+                          toast.success("Description updated");
+                        }}
+                        className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                      >
+                        Save
+                      </button>
+                      <button
+                        onClick={() => setIsEditing(false)}
+                        className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-accent"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm leading-relaxed text-muted-foreground">{identity.backstory}</p>
+                )}
+              </div>
+
               <div className="mt-5 flex flex-wrap gap-2">
                 {identity.traits.map((t) => (
                   <span key={t} className="rounded-full border border-border bg-background px-3 py-1 text-xs uppercase tracking-wider">{t}</span>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { Crown, Filter, Scale, Search, Sparkles, Star, X } from "lucide-react";
+import { Crown, Filter, Scale, Search, Sparkles, Star, X, RefreshCcw, Image } from "lucide-react";
 import { useApp } from "@/lib/app-state";
-import { generateSquad, type Player, type PlayerRole } from "@/lib/mock";
+import { generateSquad, generatePlayerHeadshot, type Player, type PlayerRole } from "@/lib/mock";
 import { SectionHeader } from "./SectionHeader";
 import { PlayerCard } from "./PlayerCard";
 import { EmptyState } from "./Identity";
@@ -113,6 +113,31 @@ export function SquadBuilder() {
 }
 
 function PlayerDrawer({ player, onClose }: { player: Player; onClose: () => void }) {
+  const { squad, setSquad } = useApp();
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerateHeadshot = async () => {
+    setGenerating(true);
+    try {
+      const result = await generatePlayerHeadshot(player.name, player.role, player.accent);
+      if (result && result.headshotUrl) {
+        const updated = squad.map((p) =>
+          p.id === player.id ? { ...p, headshotUrl: result.headshotUrl } : p
+        );
+        setSquad(updated);
+        // Mutate local player reference for instant drawer updates
+        player.headshotUrl = result.headshotUrl;
+        toast.success(`Headshot generated for ${player.name}`);
+      } else {
+        toast.error("Failed to generate player headshot");
+      }
+    } catch (err: any) {
+      toast.error("Error generating headshot: " + err.message);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-background/70 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div
@@ -126,20 +151,41 @@ function PlayerDrawer({ player, onClose }: { player: Player; onClose: () => void
           <X className="h-4 w-4" />
         </button>
         <div
-          className="h-40 relative"
+          className="h-48 relative overflow-hidden"
           style={{ background: `linear-gradient(135deg, ${player.accent}, color-mix(in oklab, ${player.accent} 35%, #000))` }}
         >
-          <div className="absolute inset-0 stadium-grid opacity-30" />
-          <div className="absolute bottom-3 left-4">
-            <div className="font-display text-6xl text-white/90 drop-shadow">{player.initials}</div>
+          {player.headshotUrl ? (
+            <img 
+              src={player.headshotUrl} 
+              alt={player.name} 
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 stadium-grid opacity-30" />
+          )}
+
+          {/* Transparent dark overlay for readability */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
+
+          {generating && (
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm z-30 flex flex-col items-center justify-center space-y-2">
+              <Sparkles className="h-8 w-8 text-primary animate-spin" />
+              <span className="text-xs text-white uppercase tracking-widest animate-pulse">Generating headshot...</span>
+            </div>
+          )}
+
+          <div className="absolute bottom-3 left-4 z-20">
+            <div className="font-display text-6xl text-white/90 drop-shadow">
+              {!player.headshotUrl && player.initials}
+            </div>
           </div>
           {player.isCaptain && (
-            <span className="absolute right-14 top-3 inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-foreground">
+            <span className="absolute right-14 top-3 inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-foreground z-20">
               <Crown className="h-3 w-3" /> Captain
             </span>
           )}
           {player.isViceCaptain && (
-            <span className="absolute right-14 top-3 inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-background">
+            <span className="absolute right-14 top-3 inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-background z-20">
               <Star className="h-3 w-3" /> Vice
             </span>
           )}
@@ -168,6 +214,20 @@ function PlayerDrawer({ player, onClose }: { player: Player; onClose: () => void
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-md border border-border p-2"><span className="text-muted-foreground">Batting:</span> {player.battingStyle}</div>
             <div className="rounded-md border border-border p-2"><span className="text-muted-foreground">Bowling:</span> {player.bowlingStyle}</div>
+          </div>
+
+          <div className="pt-3 border-t border-border flex items-center justify-between gap-2">
+            <div className="text-xs text-muted-foreground">
+              {player.headshotUrl ? "AI headshot generated" : "No headshot visual yet"}
+            </div>
+            <button
+              onClick={handleGenerateHeadshot}
+              disabled={generating}
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60 transition"
+            >
+              <Image className="h-3.5 w-3.5" />
+              {generating ? "Generating..." : player.headshotUrl ? "Regenerate Headshot" : "Generate AI Headshot"}
+            </button>
           </div>
         </div>
       </div>
