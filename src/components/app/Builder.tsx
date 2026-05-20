@@ -54,8 +54,6 @@ export function Builder() {
   const input = "w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30";
 
   return (
-
-  return (
     <section id="builder" className="border-b border-border bg-surface/30 py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeader eyebrow="Step 01" title="Franchise Builder" kicker="Define the vision. We generate the identity, the kit, the mascot, the anthem, and the playing XI in one shot." />
