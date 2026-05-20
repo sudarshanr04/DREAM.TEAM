@@ -1,26 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TopNav } from "@/components/app/TopNav";
+import { Hero } from "@/components/app/Hero";
+import { Builder } from "@/components/app/Builder";
+import { Identity } from "@/components/app/Identity";
+import { JerseyStudio } from "@/components/app/JerseyStudio";
+import { MascotSection } from "@/components/app/MascotSection";
+import { AnthemSection } from "@/components/app/AnthemSection";
+import { SquadBuilder } from "@/components/app/SquadBuilder";
+import { Strategy } from "@/components/app/Strategy";
+import { DemoShowcase } from "@/components/app/DemoShowcase";
+import { HowItWorks } from "@/components/app/HowItWorks";
+import { Integrations } from "@/components/app/Integrations";
+import { FAQ } from "@/components/app/FAQ";
+import { Footer } from "@/components/app/Footer";
 
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+export const Route = createFileRoute("/")({ component: Index });
 
 function Index() {
-  return <PlaceholderIndex />;
+  return (
+    <div className="min-h-screen">
+      <TopNav />
+      <main id="main">
+        <Hero />
+        <Builder />
+        <Identity />
+        <JerseyStudio />
+        <MascotSection />
+        <AnthemSection />
+        <SquadBuilder />
+        <Strategy />
+        <DemoShowcase />
+        <HowItWorks />
+        <Integrations />
+        <FAQ />
+      </main>
+      <Footer />
+    </div>
+  );
 }
